@@ -1,15 +1,6 @@
 {
- "charts": [
-  {
-   "chart_name": "Air Freight \u2014 Files by Status",
-   "label": "AF Files by Status"
-  },
-  {
-   "chart_name": "Air Freight \u2014 Import vs Export",
-   "label": "AF Files by Type"
-  }
- ],
- "content": "[{\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 In Preparation\", \"col\": 2}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 In Customs\", \"col\": 2}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 Total Files\", \"col\": 2}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 Active Files\", \"col\": 2}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 SLA Breached\", \"col\": 2}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 No Agent Assigned\", \"col\": 2}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 Invoiced\", \"col\": 2}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 In Finance\", \"col\": 2}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 In Logistics\", \"col\": 2}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 Delivery Note Pending\", \"col\": 2}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 Pending Finance Validation\", \"col\": 2}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 Actual Revenue (XAF)\", \"col\": 4}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 2026 Cost (XAF)\", \"col\": 4}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Air Freight \\u2014 2026 Margin (XAF)\", \"col\": 4}}, {\"type\": \"chart\", \"data\": {\"chart_name\": \"Air Freight \\u2014 Files by Status\", \"col\": 6}}, {\"type\": \"chart\", \"data\": {\"chart_name\": \"Air Freight \\u2014 Import vs Export\", \"col\": 6}}]",
+ "charts": [],
+ "content": "[{\"id\": \"tO5tz2uBWk\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Operations Dashboard\", \"col\": 4}}, {\"id\": \"fd0bef1656\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Air Freight Files\", \"col\": 3}}]",
  "creation": "2026-06-24 20:26:50.205519",
  "custom_blocks": [],
  "docstatus": 0,
@@ -21,68 +12,11 @@
  "is_hidden": 0,
  "label": "AMT Air Freight",
  "links": [],
- "modified": "2026-08-19 12:14:18.430475",
+ "modified": "2026-11-30 13:41:40.501405",
  "modified_by": "Administrator",
  "module": "AMT Job Pre-Alert and Profitability System",
  "name": "AMT Air Freight",
- "number_cards": [
-  {
-   "label": "Air Freight \u2014 In Preparation",
-   "number_card_name": "Air Freight \u2014 In Preparation"
-  },
-  {
-   "label": "Air Freight \u2014 In Customs",
-   "number_card_name": "Air Freight \u2014 In Customs"
-  },
-  {
-   "label": "Air Freight \u2014 Total Files",
-   "number_card_name": "Air Freight \u2014 Total Files"
-  },
-  {
-   "label": "Air Freight \u2014 Active Files",
-   "number_card_name": "Air Freight \u2014 Active Files"
-  },
-  {
-   "label": "Air Freight \u2014 SLA Breached",
-   "number_card_name": "Air Freight \u2014 SLA Breached"
-  },
-  {
-   "label": "Air Freight \u2014 No Agent Assigned",
-   "number_card_name": "Air Freight \u2014 No Agent Assigned"
-  },
-  {
-   "label": "Air Freight \u2014 Invoiced",
-   "number_card_name": "Air Freight \u2014 Invoiced"
-  },
-  {
-   "label": "Air Freight \u2014 In Finance",
-   "number_card_name": "Air Freight \u2014 In Finance"
-  },
-  {
-   "label": "Air Freight \u2014 In Logistics",
-   "number_card_name": "Air Freight \u2014 In Logistics"
-  },
-  {
-   "label": "Air Freight \u2014 Delivery Note Pending",
-   "number_card_name": "Air Freight \u2014 Delivery Note Pending"
-  },
-  {
-   "label": "Air Freight \u2014 Pending Finance Validation",
-   "number_card_name": "Air Freight \u2014 Pending Finance Validation"
-  },
-  {
-   "label": "Air Freight \u2014 Actual Revenue (XAF)",
-   "number_card_name": "Air Freight \u2014 Actual Revenue (XAF)"
-  },
-  {
-   "label": "Air Freight \u2014 2026 Cost (XAF)",
-   "number_card_name": "Air Freight \u2014 2026 Cost (XAF)"
-  },
-  {
-   "label": "Air Freight \u2014 2026 Margin (XAF)",
-   "number_card_name": "Air Freight \u2014 2026 Margin (XAF)"
-  }
- ],
+ "number_cards": [],
  "owner": "Administrator",
  "public": 1,
  "quick_lists": [],
@@ -94,13 +28,20 @@
    "role": "System Manager"
   }
  ],
- "sequence_id": 1.0,
+ "sequence_id": 4.0,
  "shortcuts": [
   {
    "doc_view": "",
    "label": "Air Freight Files",
    "link_to": "AMT Job File",
    "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "",
+   "label": "Operations Dashboard",
+   "link_to": "amt-hod-v2",
+   "type": "Page"
   }
  ],
  "title": "AMT Air Freight"

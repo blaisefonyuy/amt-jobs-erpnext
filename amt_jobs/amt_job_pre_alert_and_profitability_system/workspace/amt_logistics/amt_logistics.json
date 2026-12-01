@@ -1,11 +1,6 @@
 {
- "charts": [
-  {
-   "chart_name": "Files by Navision Status",
-   "label": "Files by Navision Status"
-  }
- ],
- "content": "[{\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Logistics \\u2014 Total Files (2026)\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Logistics \\u2014 Active Files\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Logistics \\u2014 No Agent Assigned\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Logistics \\u2014 Invoiced Files\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Logistics \\u2014 2026 Margin (XAF)\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Logistics \\u2014 Actual Revenue (XAF)\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Logistics \\u2014 2026 Cost (XAF)\", \"col\": 3}}, {\"type\": \"chart\", \"data\": {\"chart_name\": \"Files by Navision Status\", \"col\": 6}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"AMT Job File\", \"col\": 3}}]",
+ "charts": [],
+ "content": "[{\"id\": \"iIA0U9ygbs\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Operations Dashboard\", \"col\": 4}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"AMT Job File\", \"col\": 3}}]",
  "creation": "2026-06-26 17:59:24.462462",
  "custom_blocks": [],
  "docstatus": 0,
@@ -16,40 +11,11 @@
  "is_hidden": 0,
  "label": "AMT Logistics",
  "links": [],
- "modified": "2026-06-26 17:59:24.462462",
+ "modified": "2026-11-30 13:41:41.363281",
  "modified_by": "Administrator",
  "module": "AMT Job Pre-Alert and Profitability System",
  "name": "AMT Logistics",
- "number_cards": [
-  {
-   "label": "Logistics \u2014 Total Files (2026)",
-   "number_card_name": "Logistics \u2014 Total Files (2026)"
-  },
-  {
-   "label": "Logistics \u2014 Active Files",
-   "number_card_name": "Logistics \u2014 Active Files"
-  },
-  {
-   "label": "Logistics \u2014 No Agent Assigned",
-   "number_card_name": "Logistics \u2014 No Agent Assigned"
-  },
-  {
-   "label": "Logistics \u2014 Invoiced Files",
-   "number_card_name": "Logistics \u2014 Invoiced Files"
-  },
-  {
-   "label": "Logistics \u2014 2026 Margin (XAF)",
-   "number_card_name": "Logistics \u2014 2026 Margin (XAF)"
-  },
-  {
-   "label": "Logistics \u2014 Actual Revenue (XAF)",
-   "number_card_name": "Logistics \u2014 Actual Revenue (XAF)"
-  },
-  {
-   "label": "Logistics \u2014 2026 Cost (XAF)",
-   "number_card_name": "Logistics \u2014 2026 Cost (XAF)"
-  }
- ],
+ "number_cards": [],
  "owner": "Administrator",
  "public": 1,
  "quick_lists": [],
@@ -61,13 +27,20 @@
    "role": "System Manager"
   }
  ],
- "sequence_id": 0.0,
+ "sequence_id": 6.0,
  "shortcuts": [
   {
    "doc_view": "",
    "label": "AMT Job File",
    "link_to": "AMT Job File",
    "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "",
+   "label": "Operations Dashboard",
+   "link_to": "amt-hod-v2",
+   "type": "Page"
   }
  ],
  "title": "AMT Logistics"

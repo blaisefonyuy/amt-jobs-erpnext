@@ -1,0 +1,15 @@
+{
+ "doctype": "Page",
+ "name": "amt-hod-v2",
+ "page_name": "amt-hod-v2",
+ "title": "Operations Dashboard",
+ "module": "AMT Job Pre-Alert and Profitability System",
+ "standard": "Yes",
+ "system_page": 0,
+ "roles": [
+  {"role": "AMT Head of Air Freight"}, {"role": "AMT Head of Sea Freight"}, {"role": "AMT Customs Head"},
+  {"role": "AMT Head of Transit"}, {"role": "AMT Head of Shipping"}, {"role": "AMT Head of Logistics"},
+  {"role": "AMT Head of Oil Base"}, {"role": "AMT Head of PSS"},
+  {"role": "AMT Director of Operations"}, {"role": "AMT Director General"}, {"role": "System Manager"}
+ ]
+}

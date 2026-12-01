@@ -1,23 +1,6 @@
 {
- "charts": [
-  {
-   "chart_name": "Files by Operation Type",
-   "label": "Files by Operation Type"
-  },
-  {
-   "chart_name": "Files by Navision Status",
-   "label": "Files by Navision Status"
-  },
-  {
-   "chart_name": "SLA Status Overview",
-   "label": "SLA Status Overview"
-  },
-  {
-   "chart_name": "Files by Department",
-   "label": "Files by Department"
-  }
- ],
- "content": "[{\"type\": \"number_card\", \"data\": {\"number_card_name\": \"My Open Files\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"SLA Breached\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"SLA Warning\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Files On Track\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Demurrage Running\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Margin Issues\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Invoiced \\u2014 Awaiting Payment\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Actual Cost (XAF)\", \"col\": 3}}, {\"type\": \"chart\", \"data\": {\"chart_name\": \"Files by Operation Type\", \"col\": 6}}, {\"type\": \"chart\", \"data\": {\"chart_name\": \"Files by Navision Status\", \"col\": 6}}, {\"type\": \"chart\", \"data\": {\"chart_name\": \"SLA Status Overview\", \"col\": 6}}, {\"type\": \"chart\", \"data\": {\"chart_name\": \"Files by Department\", \"col\": 6}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"AMT Job File\", \"col\": 3}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"AMT Jobs Settings\", \"col\": 3}}]",
+ "charts": [],
+ "content": "[{\"id\": \"af136fe1c8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Demurrage Rate Table\", \"col\": 3}}, {\"id\": \"TrMWgqxQKs\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"My Files Without OT Date\", \"col\": 3}}, {\"id\": \"uPqjLZJQRJ\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"My Files Still at Stage 1\", \"col\": 3}}, {\"id\": \"NjeVPiBxYx\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"My Customs Declarations\", \"col\": 3}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"My Open Files\", \"col\": 3}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"AMT Job File\", \"col\": 3}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"AMT Jobs Settings\", \"col\": 3}}]",
  "creation": "2026-06-18 00:00:00",
  "custom_blocks": [],
  "docstatus": 0,
@@ -28,7 +11,7 @@
  "is_hidden": 0,
  "label": "AMT Jobs",
  "links": [],
- "modified": "2026-06-24 07:41:32.145684",
+ "modified": "2026-11-30 16:47:42.426063",
  "modified_by": "Administrator",
  "module": "AMT Job Pre-Alert and Profitability System",
  "name": "AMT Jobs",
@@ -38,38 +21,22 @@
    "number_card_name": "My Open Files"
   },
   {
-   "label": "SLA Breached",
-   "number_card_name": "SLA Breached"
+   "label": "My Files Without OT Date",
+   "number_card_name": "My Files Without OT Date"
   },
   {
-   "label": "SLA Warning",
-   "number_card_name": "SLA Warning"
+   "label": "My Files Still at Stage 1",
+   "number_card_name": "My Files Still at Stage 1"
   },
   {
-   "label": "Files On Track",
-   "number_card_name": "Files On Track"
-  },
-  {
-   "label": "Demurrage Running",
-   "number_card_name": "Demurrage Running"
-  },
-  {
-   "label": "Margin Issues",
-   "number_card_name": "Margin Issues"
-  },
-  {
-   "label": "Invoiced \u2014 Awaiting Payment",
-   "number_card_name": "Invoiced \u2014 Awaiting Payment"
-  },
-  {
-   "label": "Total Actual Cost (XAF)",
-   "number_card_name": "Total Actual Cost (XAF)"
+   "label": "My Customs Declarations",
+   "number_card_name": "My Customs Declarations"
   }
  ],
  "public": 1,
  "quick_lists": [],
  "roles": [],
- "sequence_id": 1.0,
+ "sequence_id": 3.0,
  "shortcuts": [
   {
    "color": "#1F3864",

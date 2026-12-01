@@ -253,6 +253,8 @@ scheduler_events = {
     # 07:00 UTC = 08:00 Cameroon (WAT)
     # 23:00 UTC = 00:00 Cameroon (midnight)
     "cron": {
+        "15 6 * * 1-5": ["amt_jobs.hod_digest.send_all"],  # HOD daily 07:15 Douala
+        "30 6 * * 1": ["amt_jobs.weekly_report.send"],  # Operations Director weekly Monday 07:30 Douala
         "*/15 * * * *": [
             "amt_jobs.navision_sync.sync_now",
         ],
