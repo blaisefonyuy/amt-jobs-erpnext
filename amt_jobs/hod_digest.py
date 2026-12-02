@@ -48,16 +48,17 @@ def build(user, scope):
     name = frappe.db.get_value("User", user, "first_name") or user.split("@")[0]
     url = get_url("/app/amt-hod-v2")
     old_days = d.get("old_days", 30)
+    cf = formatdate(d.get("current_from")) if d.get("current_from") else ""
 
     lines = []
     if dec:
         lines.append(("Déclarations Aérien/Maritime en attente d'un agent de douane", dec.get("wait", 0), True))
     lines += [
         ("Nouveaux dossiers sans agent (14 derniers jours)", t.get("new_no_agent", 0), True),
-        ("Dossiers actifs sans agent", t.get("no_agent", 0), True),
-        ("Dossiers actifs sans date d'OT", t.get("no_ot", 0), True),
+        (f"Dossiers en cours sans agent (ouverts depuis le {cf})", t.get("no_agent", 0), True),
+        (f"Dossiers en cours sans date d'OT (ouverts depuis le {cf})", t.get("no_ot", 0), True),
         ("Étape non mise à jour (Navision déjà en facturation)", t.get("behind", 0), True),
-        (f"Dossiers actifs de plus de {old_days} jours", t.get("old", 0), False),
+        (f"Anciens dossiers à facturer ou clôturer (ouverts avant le {cf})", (t.get("backlog") or {}).get("n", 0), False),
     ]
     has_work = any(v for _l, v, w in lines if w)
 

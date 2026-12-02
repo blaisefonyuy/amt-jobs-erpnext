@@ -10,6 +10,7 @@ CLOSING = ("PARTIAL_CL", "INVOICED", "OPS.CLOSIN")
 STATUS_ORDER = ACTIVE + CLOSING
 BUCKETS = ("0-7", "8-30", "31-90", "90+", "?")
 NEW_DAYS, OLD_DAYS = 14, 30
+CURRENT_FROM = "2026-11-01"   # files opened from this date must be assigned; older active files = backlog to bill or close
 OLD_DAYS_BY_SCOPE = {"customs": 60}
 DECL_SCOPES = ("customs",)          # scopes that show "Declarations on Air/Sea files"
 DECL_FREIGHT = ["Air Freight Import", "Air Freight Export", "Sea Freight Import", "Sea Freight Export", "Sea Freight Groupage"]
@@ -85,25 +86,32 @@ FIELDS = """name, navision_job_ref, client_name, freight_type, department, job_s
     IFNULL(actual_margin,0) mg, current_stage_seq, current_stage_name, current_phase, customs_agent"""
 
 
-def _open_rows(where, params):
+def _opened(year):
+    """'all' / None / 0 -> 0 (all years); otherwise the year files were opened in."""
+    return 0 if not year or str(year) == "all" else cint(year)
+
+
+def _open_rows(where, params, year=0):
+    yr = " AND YEAR(navision_creation_date) = %(yr)s" if year else ""
     rows = frappe.db.sql(
-        f"SELECT {FIELDS} FROM `tabAMT Job File` WHERE job_status IN %(st)s AND {where}",
-        dict(params, st=STATUS_ORDER), as_dict=True)
+        f"SELECT {FIELDS} FROM `tabAMT Job File` WHERE job_status IN %(st)s AND {where}{yr}",
+        dict(params, st=STATUS_ORDER, yr=year), as_dict=True)
     t = getdate(today())
     for r in rows:
         r.age = (t - getdate(r.navision_creation_date)).days if r.navision_creation_date else None
         r.bucket = _bucket(r.age)
         r.active = r.job_status in ACTIVE
+        r.current = bool(r.navision_creation_date) and getdate(r.navision_creation_date) >= getdate(CURRENT_FROM)
         r.gap = flt(r.co) - flt(r.ro)
         r.billed = flt(r.rs) + flt(r.ro)
         r.costs = flt(r.cs) + flt(r.co)
     return rows
 
 
-def _decl_rows():
+def _decl_rows(year=0):
     """Every active Air/Sea file needs a customs declaration (confirmed by IT/Operations, 30 Nov 2026)."""
-    rows = _open_rows("freight_type IN %(dft)s", {"dft": tuple(DECL_FREIGHT)})
-    return [r for r in rows if r.active]
+    rows = _open_rows("freight_type IN %(dft)s", {"dft": tuple(DECL_FREIGHT)}, year)
+    return [r for r in rows if r.active and r.current]
 
 
 def _customs_agents():
@@ -128,8 +136,10 @@ def _stage_key(r):
 VIEWS = {
     "active":       lambda r, k: r.active,
     "new_no_agent": lambda r, k: r.active and not r.transit_officer and r.age is not None and r.age <= NEW_DAYS,
-    "no_agent":     lambda r, k: r.active and not r.transit_officer,
-    "no_ot":        lambda r, k: r.active and not r.date_ot_received,
+    "no_agent":     lambda r, k: r.active and r.current and not r.transit_officer,
+    "no_ot":        lambda r, k: r.active and r.current and not r.date_ot_received,
+    "current":      lambda r, k: r.active and r.current,
+    "backlog":      lambda r, k: r.active and not r.current,
     "old":          lambda r, k: r.active and (r.age or 0) > OLD_DAYS,
     "closing":      lambda r, k: not r.active,
     "outlay_gap":   lambda r, k: r.gap >= 1,
@@ -157,9 +167,10 @@ def _agents(scope):
 @frappe.whitelist()
 def get_data(scope=None, year=None):
     scope, where, params, allowed = _scope(scope)
-    year = cint(year) or getdate(today()).year
+    opened = _opened(year)
+    year = opened or getdate(today()).year
     old_days = OLD_DAYS_BY_SCOPE.get(scope, OLD_DAYS)
-    rows = _open_rows(where, params)
+    rows = _open_rows(where, params, opened)
     act = [r for r in rows if r.active]
 
     def cnt(v):
@@ -175,7 +186,10 @@ def get_data(scope=None, year=None):
         "no_ot": cnt("no_ot"),
         "old": sum(1 for r in act if (r.age or 0) > old_days),
         "closing": cnt("closing"),
-        "ot_captured": sum(1 for r in act if r.date_ot_received),
+        "ot_captured": sum(1 for r in act if r.current and r.date_ot_received),
+        "current": sum(1 for r in act if r.current),
+        "backlog": {"n": sum(1 for r in act if not r.current),
+                    "amt": sum(max(r.gap, 0) + (r.costs if abs(r.billed) < 1 else 0) for r in act if not r.current)},
         "behind": sum(1 for r in rows if r.transit_officer and _behind(r)),
         "outlay_gap": {"n": cnt("outlay_gap"), "amt": amt("outlay_gap", lambda r: r.gap)},
         "unbilled": {"n": cnt("unbilled"), "amt": amt("unbilled", lambda r: r.costs)},
@@ -220,7 +234,7 @@ def get_data(scope=None, year=None):
 
     decl = None
     if scope in DECL_SCOPES:
-        dr = _decl_rows()
+        dr = _decl_rows(opened)
         da = {}
         for r in dr:
             if r.customs_agent:
@@ -245,7 +259,7 @@ def get_data(scope=None, year=None):
     return {
         "scope": scope, "allowed": allowed, "decl": decl,
         "labels": {k: GROUPS[k][0] for k in GROUPS},
-        "as_of": today(), "year": year, "new_days": NEW_DAYS, "old_days": old_days,
+        "as_of": today(), "year": year, "opened": opened, "new_days": NEW_DAYS, "old_days": old_days, "current_from": CURRENT_FROM,
         "tiles": tiles, "matrix": matrix, "buckets": BUCKETS, "agents": agents,
         "stages": sorted(stages.values(), key=lambda x: x["seq"]),
         "fin": {"total": tot, "monthly": fin},
@@ -254,16 +268,16 @@ def get_data(scope=None, year=None):
 
 
 @frappe.whitelist()
-def get_files(view, key=None, scope=None):
+def get_files(view, key=None, scope=None, year=None):
     if view not in VIEWS:
         frappe.throw(_("Unknown view"))
     scope, where, params, allowed = _scope(scope)
     if view.startswith("decl_"):
         if scope not in DECL_SCOPES and scope != "all":
             frappe.throw(_("Not permitted"), frappe.PermissionError)
-        base = _decl_rows()
+        base = _decl_rows(_opened(year))
     else:
-        base = _open_rows(where, params)
+        base = _open_rows(where, params, _opened(year))
     rows = [r for r in base if VIEWS[view](r, key)]
     rows.sort(key=lambda r: -(r.age or 0))
     out = [{
@@ -277,9 +291,9 @@ def get_files(view, key=None, scope=None):
 
 
 @frappe.whitelist()
-def get_files_xlsx(view, key=None, scope=None):
+def get_files_xlsx(view, key=None, scope=None, year=None):
     from frappe.utils.xlsxutils import make_xlsx
-    data = get_files(view, key, scope)["rows"]
+    data = get_files(view, key, scope, year)["rows"]
     fr = (frappe.local.lang or "en").startswith("fr")
     hdr = (["Dossier", "Client", "Type", "Statut Navision", "Ouvert le", "Âge (jours)", "Agent", "Date OT",
             "CA services", "Débours facturés", "Débours payés", "Débours à refacturer", "Marge totale"] if fr else

@@ -35,6 +35,13 @@ frappe.pages['amt-hod-v2'].on_page_load = function (wrapper) {
     '{ok} files updated, {sk} unchanged': '{ok} dossiers mis à jour, {sk} inchangés',
     'Some files could not be updated': "Certains dossiers n'ont pas pu être mis à jour",
     'No files': 'Aucun dossier',
+    'Files opened in': 'Dossiers ouverts en', 'All years': 'Toutes les années', 'Files opened in {y}': 'Dossiers ouverts en {y}',
+    'Current files = opened in Navision since {d}. Older files are listed separately, to bill or close.': 'Dossiers en cours = ouverts dans Navision depuis le {d}. Les dossiers plus anciens sont listés à part, à facturer ou clôturer.',
+    'Files without agent': 'Dossiers sans agent', 'Files without OT date': 'Dossiers sans date OT',
+    'opened since {d} · click to assign': 'ouverts depuis le {d} · cliquer pour affecter',
+    'Current files': 'Dossiers en cours', 'opened since {d}, not yet fully invoiced': 'ouverts depuis le {d}, pas encore entièrement facturés',
+    'Old files to bill or close': 'Anciens dossiers à facturer ou clôturer', 'opened before {d} · {a} at stake': 'ouverts avant le {d} · {a} en jeu',
+    'of {n} current Air/Sea files': 'sur {n} dossiers Aérien / Maritime en cours',
     'Where assigned files are in the workflow': 'Où en sont les dossiers affectés dans le workflow',
     'Stage recorded in ERPNext by the agents. Click a number to see the files.': "Étape enregistrée dans ERPNext par les agents. Cliquez sur un nombre pour voir les dossiers.",
     'Stage not updated': 'Étape non mise à jour', 'Navision already billing, file still in Operations': 'Navision déjà en facturation, dossier encore en Opérations',
@@ -76,7 +83,7 @@ frappe.pages['amt-hod-v2'].on_page_load = function (wrapper) {
   const stLabel = s => T(STATUS_EN[s] || s);
 
   const page = frappe.ui.make_app_page({ parent: wrapper, title: T('Operations Dashboard'), single_column: true });
-  const st = { scope: null, year: new Date().getFullYear(), data: null, filters: false };
+  const st = { scope: null, year: 'all', data: null, filters: false };
   $(`<style>
     .amt-hod{padding:4px 0 40px}
     .amt-hod h4{margin:26px 0 4px;font-weight:600}
@@ -129,9 +136,10 @@ frappe.pages['amt-hod-v2'].on_page_load = function (wrapper) {
     }
     const y0 = new Date().getFullYear();
     const yf = page.add_field({
-      fieldtype: 'Select', fieldname: 'amt_year', label: T('Year'),
-      options: [0, 1, 2, 3, 4].map(i => String(y0 - i)), default: String(st.year),
-      change: () => { const v = parseInt(yf.get_value()); if (v && v !== st.year) { st.year = v; load(); } },
+      fieldtype: 'Select', fieldname: 'amt_year', label: T('Files opened in'),
+      options: [{ value: 'all', label: T('All years') }].concat([0, 1, 2, 3, 4].map(i => ({ value: String(y0 - i), label: String(y0 - i) }))),
+      default: 'all',
+      change: () => { const v = yf.get_value() || 'all'; if (v !== st.year) { st.year = v; load(); } },
     });
   }
 
@@ -142,14 +150,15 @@ frappe.pages['amt-hod-v2'].on_page_load = function (wrapper) {
 
   function render() {
     const d = st.data, t = d.tiles, f = d.fin.total;
-    let h = `<div class="amt-note">${T('As of {d}', { d: frappe.datetime.str_to_user(d.as_of) })} · ${E(scopeLabel(d.scope))}</div>`;
+    const cf = frappe.datetime.str_to_user(d.current_from);
+    let h = `<div class="amt-note">${T('As of {d}', { d: frappe.datetime.str_to_user(d.as_of) })} · ${E(scopeLabel(d.scope))}${d.opened ? ' · <b>' + T('Files opened in {y}', { y: d.opened }) + '</b>' : ''} · ${T('Current files = opened in Navision since {d}. Older files are listed separately, to bill or close.', { d: cf })}</div>`;
 
     if (d.decl) {
       const x = d.decl;
       h += `<h4>${T('Declarations on Air/Sea files')}</h4><div class="amt-note">${T('Every active Air and Sea file needs a customs declaration. Assign a customs agent to each one.')}</div><div class="amt-tiles">`;
       h += tile('decl_wait', num(x.wait), T('Waiting for a customs agent'), T('oldest waiting: {n} days', { n: num(x.oldest_wait) }), x.wait ? 'red' : 'green');
       h += tile('decl_new', num(x.new), T('New, waiting'), T('opened in the last {n} days', { n: d.new_days }), x.new ? 'amber' : 'green');
-      h += tile('decl_agent', num(x.assigned), T('With a customs agent'), T('of {n} active Air/Sea files', { n: num(x.total) }), '', '__any__');
+      h += tile('decl_agent', num(x.assigned), T('With a customs agent'), T('of {n} current Air/Sea files', { n: num(x.total) }), '', '__any__');
       h += `</div>`;
       if (x.agents.length) {
         h += `<table class="amt-t" style="margin-top:10px"><tr><th>${T('Customs agent')}</th><th>${T('Files')}</th><th>${T('Oldest (days)')}</th><th>${T('Older than {n} days', { n: 30 })}</th></tr>`;
@@ -163,11 +172,11 @@ frappe.pages['amt-hod-v2'].on_page_load = function (wrapper) {
     }
     h += `<h4>${T('To do today')}</h4><div class="amt-tiles">`;
     h += tile('new_no_agent', num(t.new_no_agent), T('New files without agent'), T('opened in the last {n} days', { n: d.new_days }), t.new_no_agent ? 'red' : 'green');
-    h += tile('no_agent', num(t.no_agent), T('Active files without agent'), T('click to assign'), t.no_agent ? 'amber' : 'green');
-    h += tile('no_ot', num(t.no_ot), T('Active files without OT date'), T('OT captured on {a} of {b}', { a: num(t.ot_captured), b: num(t.active) }), t.no_ot ? 'amber' : 'green');
-    h += tile('old', num(t.old), T('Active files older than {n} days', { n: d.old_days }), T('since opening in Navision'), t.old ? 'red' : 'green');
+    h += tile('no_agent', num(t.no_agent), T('Files without agent'), T('opened since {d} · click to assign', { d: cf }), t.no_agent ? 'amber' : 'green');
+    h += tile('no_ot', num(t.no_ot), T('Files without OT date'), T('OT captured on {a} of {b}', { a: num(t.ot_captured), b: num(t.current) }), t.no_ot ? 'amber' : 'green');
     h += tile('behind', num(t.behind || 0), T('Stage not updated'), T('Navision already billing, file still in Operations'), t.behind ? 'amber' : 'green');
-    h += tile('active', num(t.active), T('Active files'), T('not yet fully invoiced'));
+    h += tile('current', num(t.current), T('Current files'), T('opened since {d}, not yet fully invoiced', { d: cf }));
+    h += tile('backlog', num(t.backlog.n), T('Old files to bill or close'), T('opened before {d} · {a} at stake', { d: cf, a: fx(t.backlog.amt) }), t.backlog.n ? 'red' : 'green');
     h += tile('closing', num(t.closing), T('Invoiced, to close'), T('awaiting closure'));
     h += `</div>`;
 
@@ -258,7 +267,7 @@ frappe.pages['amt-hod-v2'].on_page_load = function (wrapper) {
 
   function openList(view, key, title) {
     frappe.call({
-      method: 'amt_jobs.hod_v2.get_files', args: { view, key, scope: st.scope },
+      method: 'amt_jobs.hod_v2.get_files', args: { view, key, scope: st.scope, year: st.year },
       callback: r => showDialog(view, key, title, r.message),
     });
   }
@@ -322,7 +331,7 @@ frappe.pages['amt-hod-v2'].on_page_load = function (wrapper) {
     }
     if (rows.length) {
       dlg.add_custom_action(T('Download Excel'), () => {
-        const q = $.param({ view, key: key || '', scope: st.scope || '' });
+        const q = $.param({ view, key: key || '', scope: st.scope || '', year: st.year || 'all' });
         window.open('/api/method/amt_jobs.hod_v2.get_files_xlsx?' + q);
       });
     }

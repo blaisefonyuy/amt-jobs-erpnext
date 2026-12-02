@@ -1,7 +1,7 @@
 # AMT — weekly job-alert adoption report (Monday 07:30 Douala). Same definitions as the HOD dashboard.
 import frappe
 from frappe.utils import today, add_days, get_url
-from amt_jobs.hod_v2 import ACTIVE, GROUPS
+from amt_jobs.hod_v2 import ACTIVE, GROUPS, CURRENT_FROM
 
 PILOT = ["air", "sea", "customs"]
 OTHER = ["shipping", "logistics", "oilbase", "pss"]
@@ -16,16 +16,18 @@ def _cond(key):
 
 def _dept(key, since):
     c, p = _cond(key)
-    p.update(a=ACTIVE, s=since)
-    r = frappe.db.sql(f"""SELECT COUNT(*) n,
-          SUM(IFNULL(j.transit_officer,'')<>'') ag, SUM(j.date_ot_received IS NOT NULL) ot,
+    p.update(a=ACTIVE, s=since, cf=CURRENT_FROM)
+    r = frappe.db.sql(f"""SELECT SUM(j.navision_creation_date >= %(cf)s) n,
+          SUM(j.navision_creation_date >= %(cf)s AND IFNULL(j.transit_officer,'')<>'') ag,
+          SUM(j.navision_creation_date >= %(cf)s AND j.date_ot_received IS NOT NULL) ot,
+          SUM(j.navision_creation_date < %(cf)s OR j.navision_creation_date IS NULL) bk,
           SUM(j.navision_creation_date >= %(s)s) nw,
           SUM(j.navision_creation_date >= %(s)s AND IFNULL(j.transit_officer,'')<>'') nwag,
           SUM(j.navision_creation_date >= %(s)s AND j.date_ot_received IS NOT NULL) nwot
         FROM `tabAMT Job File` j WHERE j.job_status IN %(a)s AND {c}""", p, as_dict=True)[0]
     st = frappe.db.sql(f"""SELECT COUNT(*) FROM `tabAMT Stage History` h JOIN `tabAMT Job File` j ON j.name=h.parent
         WHERE IFNULL(h.completed_by,'') LIKE '%%@%%' AND h.completed_on >= %(s)s AND {c}""", p)[0][0]
-    out = {k: int(r[k] or 0) for k in ("n", "ag", "ot", "nw", "nwag", "nwot")}
+    out = {k: int(r[k] or 0) for k in ("n", "ag", "ot", "nw", "nwag", "nwot", "bk")}
     out["st"] = int(st or 0)
     return out
 
@@ -33,7 +35,8 @@ def _dept(key, since):
 def _customs_decl():
     from amt_jobs.hod_v2 import DECL_FREIGHT
     r = frappe.db.sql("""SELECT COUNT(*), SUM(IFNULL(customs_agent,'')<>'') FROM `tabAMT Job File`
-        WHERE job_status IN %(a)s AND freight_type IN %(f)s""", {"a": ACTIVE, "f": tuple(DECL_FREIGHT)})[0]
+        WHERE job_status IN %(a)s AND freight_type IN %(f)s AND navision_creation_date >= %(cf)s""",
+        {"a": ACTIVE, "f": tuple(DECL_FREIGHT), "cf": CURRENT_FROM})[0]
     return int(r[0] or 0), int(r[1] or 0)
 
 
@@ -68,14 +71,14 @@ def build():
     rows, text = "", []
     for k in PILOT + OTHER:
         d = _dept(k, since)
-        if not d["n"] and not d["nw"]:
+        if not d["n"] and not d["nw"] and not d["bk"]:
             continue
         b = "font-weight:600;" if k in PILOT else "color:#6b7280;"
         rows += (f'<tr style="{b}"><td {tl}>{labels[k]}</td><td {td}>{d["n"]}</td>'
                  f'<td {td}>{d["ag"]} ({_pct(d["ag"], d["n"])})</td><td {td}>{d["ot"]} ({_pct(d["ot"], d["n"])})</td>'
-                 f'<td {td}>{d["nw"]}</td><td {td}>{d["nwag"]} / {d["nwot"]}</td><td {td}>{d["st"]}</td></tr>')
+                 f'<td {td}>{d["nw"]}</td><td {td}>{d["nwag"]} / {d["nwot"]}</td><td {td}>{d["st"]}</td><td {td}>{d["bk"]}</td></tr>')
         text.append(f'{labels[k]:18} actifs {d["n"]:4}  agent {d["ag"]:4} ({_pct(d["ag"], d["n"])})  OT {d["ot"]:4} ({_pct(d["ot"], d["n"])})  '
-                    f'nouveaux {d["nw"]:3} (affectés {d["nwag"]}, OT {d["nwot"]})  étapes {d["st"]}')
+                    f'nouveaux {d["nw"]:3} (affectés {d["nwag"]}, OT {d["nwot"]})  étapes {d["st"]}  anciens à facturer/clôturer {d["bk"]}')
     dn, da = _customs_decl()
     text.append(f'Déclarations douane sur Aérien/Maritime: {da} / {dn} avec agent de douane ({_pct(da, dn)})')
     arows = ""
@@ -87,8 +90,9 @@ def build():
     html = f"""<div style="font-family:Arial,sans-serif;font-size:13px;color:#111;max-width:860px">
 <h2 style="color:#1F3864;margin:0 0 4px">Suivi hebdomadaire des dossiers — du {frappe.utils.formatdate(since)} au {frappe.utils.formatdate(today())}</h2>
 <p style="color:#6b7280;margin:0 0 14px">Objectif : chaque dossier actif affecté à un agent, avec sa date d'OT, et ses étapes mises à jour. Chiffres identiques au <a href="{url}">tableau de bord des opérations</a>.</p>
-<table style="border-collapse:collapse;width:100%"><tr><th {thl}>Département</th><th {th}>Dossiers actifs</th><th {th}>Avec agent</th>
-<th {th}>Avec date OT</th><th {th}>Nouveaux (7 j)</th><th {th}>dont affectés / OT</th><th {th}>Étapes validées (7 j)</th></tr>{rows}</table>
+<table style="border-collapse:collapse;width:100%"><tr><th {thl}>Département</th><th {th}>Dossiers en cours</th><th {th}>Avec agent</th>
+<th {th}>Avec date OT</th><th {th}>Nouveaux (7 j)</th><th {th}>dont affectés / OT</th><th {th}>Étapes validées (7 j)</th><th {th}>Anciens à facturer / clôturer</th></tr>{rows}</table>
+<p style="color:#6b7280;font-size:12px;margin:6px 0 0">« Dossiers en cours » = ouverts depuis le {frappe.utils.formatdate(CURRENT_FROM)}. Les dossiers plus anciens encore ouverts sont à facturer ou clôturer avec la Finance.</p>
 <p style="margin:10px 0 0"><b>Déclarations en douane sur les dossiers Aérien / Maritime :</b> {da} sur {dn} ont un agent de douane ({_pct(da, dn)}).</p>
 <h3 style="color:#1F3864;margin:22px 0 6px">Par agent — Aérien, Maritime, Douane</h3>
 <table style="border-collapse:collapse;width:100%"><tr><th {thl}>Agent</th><th {th}>Dossiers actifs</th><th {th}>Avec date OT</th>
