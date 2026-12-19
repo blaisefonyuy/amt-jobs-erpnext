@@ -66,7 +66,7 @@ frappe.pages['amt-hod-v2'].on_page_load = function (wrapper) {
   };
   const isFR = (frappe.boot.lang || 'en').toLowerCase().startsWith('fr');
   const T = (s, o) => {
-    let x = (isFR && FR[s]) || s;
+    let x = (isFR && FR[s]) || __(s);
     if (o) Object.keys(o).forEach(k => { x = x.split('{' + k + '}').join(o[k]); });
     return x;
   };
@@ -229,9 +229,9 @@ frappe.pages['amt-hod-v2'].on_page_load = function (wrapper) {
         if (p !== ph) {
           ph = p;
           const sub = d.stages.filter(x => (x.phase || '—') === p).reduce((a, x) => a + x.n, 0);
-          h += `<tr class="grp"><td>${E(p)}</td><td>${num(sub)}</td></tr>`;
+          h += `<tr class="grp"><td>${E(T(p))}</td><td>${num(sub)}</td></tr>`;
         }
-        h += `<tr><td style="padding-left:22px">${s.seq}. ${E(s.name || '—')}</td><td class="c" data-view="stage" data-key="${E(s.key)}" data-title="${E(s.name)}">${num(s.n)}</td></tr>`;
+        h += `<tr><td style="padding-left:22px">${s.seq}. ${E(T(s.name || '—'))}</td><td class="c" data-view="stage" data-key="${E(s.key)}" data-title="${E(s.name)}">${num(s.n)}</td></tr>`;
       });
       h += `</table>`;
     }
@@ -259,6 +259,43 @@ frappe.pages['amt-hod-v2'].on_page_load = function (wrapper) {
       } catch (e) { console.warn('amt chart', e); }
     }
   }
+
+  // ── Sortable tables: click any column title (dashboard tables and every list window) ──
+  $('<style>.amt-hod table.amt-t th,.amt-dlg table th{cursor:pointer;user-select:none}.amt-hod table.amt-t th:hover,.amt-dlg table th:hover{color:var(--text-color)}.amt-sort-ind{font-size:10px;margin-left:4px}</style>').appendTo(page.main);
+  const amtSortKey = txt => {
+    const s = (txt || '').replace(/[\u00a0\u202f]/g, ' ').trim();
+    if (!s || s === '·' || s === '—' || s === '-') return { n: -Infinity };
+    if (/^\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}$/.test(s)) {
+      const iso = frappe.datetime.user_to_str(s);
+      const t = Date.parse(iso);
+      if (!isNaN(t)) return { n: t };
+    }
+    let c = s.replace(/ /g, '');
+    c = isFR ? c.replace(',', '.') : c.replace(/,/g, '');
+    const m = c.match(/^(-?\d+(?:\.\d+)?)(Md|B|M|k)?/);
+    if (m) return { n: parseFloat(m[1]) * ({ Md: 1e9, B: 1e9, M: 1e6, k: 1e3 }[m[2]] || 1) };
+    return { s: s.toLowerCase() };
+  };
+  $(document).off('click.amtsort').on('click.amtsort', '.amt-hod table.amt-t th, .amt-dlg table th', function (e) {
+    const $th = $(this), $table = $th.closest('table');
+    if ($th.find('input').length || $(e.target).is('input')) return;
+    if ($table.find('tr.grp').length) return;            // grouped tables (workflow by phase) keep their order
+    const head = $th.closest('tr')[0], idx = $th.index();
+    const rows = Array.from($table[0].rows).filter(r => r !== head && r.cells.length > idx && !$(r).children('th').length);
+    if (rows.length < 2) return;
+    const asc = $th.data('amtDir') !== 'asc';
+    $table.find('th').removeData('amtDir').find('.amt-sort-ind').remove();
+    $th.data('amtDir', asc ? 'asc' : 'desc').append(`<span class="amt-sort-ind">${asc ? '▲' : '▼'}</span>`);
+    const keys = rows.map(r => ({ r, k: amtSortKey(r.cells[idx].innerText) }));
+    const numeric = keys.every(x => x.k.n !== undefined);
+    keys.sort((a, b) => {
+      const c = numeric ? (a.k.n === b.k.n ? 0 : a.k.n < b.k.n ? -1 : 1)
+        : String(a.k.s ?? a.k.n).localeCompare(String(b.k.s ?? b.k.n), isFR ? 'fr' : 'en', { numeric: true });
+      return asc ? c : -c;
+    });
+    const parent = rows[0].parentNode;
+    keys.forEach(x => parent.appendChild(x.r));
+  });
 
   $root.on('click', '[data-view]', function () {
     const $e = $(this);
@@ -288,9 +325,9 @@ frappe.pages['amt-hod-v2'].on_page_load = function (wrapper) {
       rows.forEach(x => {
         h += `<tr>${assignable ? `<td><input type="checkbox" class="amt-sel" value="${E(x.name)}"></td>` : ''}
           <td><a href="/app/amt-job-file/${encodeURIComponent(x.name)}" target="_blank">${E(x.ref)}</a></td>
-          <td>${E((x.client || '').slice(0, 34))}</td><td>${E(x.freight)}</td><td>${E(stLabel(x.status))}</td>
+          <td>${E((x.client || '').slice(0, 34))}</td><td>${E(T(x.freight))}</td><td>${E(stLabel(x.status))}</td>
           <td>${x.opened ? frappe.datetime.str_to_user(x.opened) : ''}</td><td class="r">${x.age == null ? '' : num(x.age)}</td>
-          <td>${E(((customs ? x.customs_agent : x.agent) || '').split('@')[0])}</td><td>${x.ot ? frappe.datetime.str_to_user(x.ot) : ''}</td><td>${E((x.stage || '').slice(0, 40))}</td>
+          <td>${E(((customs ? x.customs_agent : x.agent) || '').split('@')[0])}</td><td>${x.ot ? frappe.datetime.str_to_user(x.ot) : ''}</td><td>${E((x.stage || '').replace(/^(\d+\. )(.*)$/, (m, a, b) => a + T(b)).slice(0, 48))}</td>
           ${money ? `<td class="r">${num(x.rs)}</td><td class="r">${num(x.ro)}</td><td class="r">${num(x.co)}</td><td class="r">${num(x.gap)}</td><td class="r">${num(x.mg)}</td>` : ''}</tr>`;
       });
       h += `</table></div>`;
